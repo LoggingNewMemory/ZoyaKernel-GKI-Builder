@@ -309,23 +309,6 @@ $MANAGER_VERSIONS"
     cd "$KSRC"
 done
 
-# --- FETCH KERNELSU-NEXT MANAGER APKS ---
-if [[ "$VARIANT" == *"KernelSU-Next"* ]]; then
-  log "Fetching latest KernelSU-Next Manager APKs from releases..."
-  M_URL=$(curl -s -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/KernelSU-Next/KernelSU-Next/releases/latest | jq -r '.assets[] | select(.name | contains("-spoofed") | not) | select(.name | endswith(".apk")) | .browser_download_url')
-  S_URL=$(curl -s -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/KernelSU-Next/KernelSU-Next/releases/latest | jq -r '.assets[] | select(.name | contains("-spoofed")) | select(.name | endswith(".apk")) | .browser_download_url')
-  
-  if [ -n "$M_URL" ] && [ "$M_URL" != "null" ]; then
-    curl -sL "$M_URL" -o "$workdir/KernelSU-Next-Normal.apk"
-    curl -sL "$S_URL" -o "$workdir/KernelSU-Next-Spoofed.apk"
-    
-    reply_file "$MESSAGE_ID" "$workdir/KernelSU-Next-Normal.apk" "KernelSU-Next Manager (Normal)"
-    reply_file "$MESSAGE_ID" "$workdir/KernelSU-Next-Spoofed.apk" "KernelSU-Next Manager (Spoofed)"
-  else
-    log "Failed to fetch Manager APKs from official releases API"
-  fi
-fi
-
 # --- SEND BUILD LOG ON SUCCESS ---
 log "Build script finished. Sending build log..."
 LOG_NAME="BuildLog-${VARIANT:-Unknown}.log"
