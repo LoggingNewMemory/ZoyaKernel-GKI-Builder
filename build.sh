@@ -46,7 +46,7 @@ if [[ -z "$CLANG_BRANCH" ]]; then
   fi
 else
   log "Cloning Clang..."
-  git clone --depth=1 -q "$CLANG_URL" -b "$CLANG_BRANCH" "$CLANG_DIR"
+  git -c pack.threads=1 -c pack.windowMemory=64m clone --depth=1 --single-branch -q "$CLANG_URL" -b "$CLANG_BRANCH" "$CLANG_DIR"
 fi
 
 export PATH="$CLANG_DIR/bin:$PATH"
