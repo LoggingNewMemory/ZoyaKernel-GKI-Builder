@@ -62,9 +62,9 @@ inject_selinux "NTSYNC" \
     ksu_allow(db, "kernel", "gpu_device", "chr_file", "setattr");\n'
 
 # ---------------------------------------------------------------------------
-# Airani Iofifteen CPUSet — cpuset read/write
+# Zoya CPUSet — cpuset read/write
 # ---------------------------------------------------------------------------
-inject_selinux "Airani Iofifteen CPUSet" \
+inject_selinux "Zoya CPUSet" \
     '    ksu_allow(db, "kernel", "cgroup", "dir", "search");\n\
     ksu_allow(db, "kernel", "cgroup", "dir", "write");\n\
     ksu_allow(db, "kernel", "cgroup", "dir", "getattr");\n\
@@ -85,9 +85,9 @@ inject_selinux "Governor Enforcer" \
     ksu_allow(db, "kernel", "sysfs_devices_system_cpu", "file", "getattr");\n'
 
 # ---------------------------------------------------------------------------
-# Moona Hoshinova ZRAM — allow kernel to write vma_ra_enabled
+# Zoya ZRAM — allow kernel to write vma_ra_enabled
 # ---------------------------------------------------------------------------
-inject_selinux "Moona Hoshinova ZRAM" \
+inject_selinux "Zoya ZRAM" \
     '    ksu_allow(db, "kernel", "sysfs", "file", "write");\n'
 
 # ---------------------------------------------------------------------------
