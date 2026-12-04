@@ -23,7 +23,7 @@ jobs:
       STATUS: "RELEASE"
       RUNNER_TYPE: ${{ inputs.RUNNER_TYPE }}
       BUILD_BOOTIMG: "false"
-      BRANCH_CHOICE: "suikernel-stable"
+      BRANCH_CHOICE: "zoyakernel-stable"
       BUILD_TARGET: "Both"
       BUILD_PERMISSIVE: true
 
@@ -74,14 +74,14 @@ jobs:
             echo "Warning: info.txt not found in artifacts"
             find release_files -type f -name "*.txt" || echo "No .txt files found"
 
-            echo "KERNEL_NAME=SuiKernel" >> $GITHUB_ENV
+            echo "KERNEL_NAME=ZoyaKernel" >> $GITHUB_ENV
             echo "LINUX_VERSION=5.10" >> $GITHUB_ENV
             echo "KSU_VERSION=unknown" >> $GITHUB_ENV
             echo "ROOT_METHOD=KernelSU-Next" >> $GITHUB_ENV
             echo "COMPILER_STRING=Unknown Compiler" >> $GITHUB_ENV
             echo "SUSFS_VERSION=Unknown" >> $GITHUB_ENV
             echo "CLANG_VERSION=Unknown" >> $GITHUB_ENV
-            echo "RELEASE_REPO=LoggingNewMemory/SuiKernel-Releases" >> $GITHUB_ENV
+            echo "RELEASE_REPO=LoggingNewMemory/ZoyaKernel-Release" >> $GITHUB_ENV
 
             echo "Using default values to continue release process"
           fi

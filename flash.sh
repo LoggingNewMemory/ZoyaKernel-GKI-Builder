@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# SuiKernel ADB Auto-Flasher
+# ZoyaKernel ADB Auto-Flasher
 # Usage: ./flash_kernel.sh /path/to/downloaded-artifact.zip
 
 set -e
@@ -32,7 +32,7 @@ fi
 
 if [ "$ROOT_AVAILABLE" = true ]; then
     echo "Pushing kernel to /data/local/tmp/..."
-    adb push "$INPUT_ZIP" /data/local/tmp/suikernel-update.zip
+    adb push "$INPUT_ZIP" /data/local/tmp/zoyakernel-update.zip
 
     echo "Backing up current boot.img from device..."
     adb shell "su -c '
@@ -72,13 +72,13 @@ if [ "$ROOT_AVAILABLE" = true ]; then
         mkdir -p /data/local/tmp/ak3-tmp
         
         echo \"[*] Extracting kernel zip...\"
-        unzip -oq /data/local/tmp/suikernel-update.zip -d /data/local/tmp/ak3-tmp >/dev/null 2>&1
+        unzip -oq /data/local/tmp/zoyakernel-update.zip -d /data/local/tmp/ak3-tmp >/dev/null 2>&1
         
         echo \"[*] Executing AnyKernel3 Flasher...\"
         cd /data/local/tmp/ak3-tmp
         export BOOTMODE=true
         # Redirecting to a file prevents the /proc/self/fd/1 \"No such device or address\" pseudo-terminal error
-        if ! sh META-INF/com/google/android/update-binary 2 1 /data/local/tmp/suikernel-update.zip > flash_log.txt 2>&1; then
+        if ! sh META-INF/com/google/android/update-binary 2 1 /data/local/tmp/zoyakernel-update.zip > flash_log.txt 2>&1; then
             echo \"Error: AnyKernel3 Flasher failed!\"
             cat flash_log.txt
             exit 1
@@ -86,7 +86,7 @@ if [ "$ROOT_AVAILABLE" = true ]; then
         
         echo \"[*] Cleaning up device...\"
         rm -rf /data/local/tmp/ak3-tmp
-        rm -f /data/local/tmp/suikernel-update.zip
+        rm -f /data/local/tmp/zoyakernel-update.zip
         
         echo \"Kernel flashed successfully!\"
     '"

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# SuiKernelManager.sh - Patches KSUN to support SuiKernel Manager as a secondary Manager
+# ZoyaKernelManager.sh - Patches KSUN to support ZoyaKernel Manager as a secondary Manager
 
 KERNEL_DIR="$1"
 if [ -z "$KERNEL_DIR" ]; then
-    echo "Usage: ./SuiKernelManager.sh <kernel_directory>"
+    echo "Usage: ./ZoyaKernelManager.sh <kernel_directory>"
     exit 1
 fi
 
@@ -15,7 +15,7 @@ else
     KSUN_DIR="$KERNEL_DIR"
 fi
 
-echo "[+] Patching KernelSU-Next for SuiKernel Dual-Manager Support in $KSUN_DIR"
+echo "[+] Patching KernelSU-Next for ZoyaKernel Dual-Manager Support in $KSUN_DIR"
 
 python3 - "$KSUN_DIR" << 'PYEOF'
 import sys
@@ -37,8 +37,8 @@ APK_SIGN       = os.path.join(base_dir, "apk_sign.c")
 MANAGER_ID     = os.path.join(base_dir, "manager_identity.h")
 THRONE_TRACKER = os.path.join(base_dir, "throne_tracker.c")
 
-SUI_PKG     = "kana.wesley.yamada.suikernel.manager"
-SUI_PKG_LEN = str(len(SUI_PKG))
+ZOYA_PKG     = "kana.wesley.yamada.zoyakernel.manager"
+ZOYA_PKG_LEN = str(len(ZOYA_PKG))
 
 def read(path):
     with open(path, "r") as f:
@@ -63,13 +63,13 @@ for f in [APK_SIGN, MANAGER_ID, THRONE_TRACKER]:
         sys.exit(1)
 
 # Check if already patched
-if "ksu_sui_manager_appid" in read(MANAGER_ID):
-    print("  [*] Already patched for SuiKernel Manager — skipping.")
+if "ksu_zoya_manager_appid" in read(MANAGER_ID):
+    print("  [*] Already patched for ZoyaKernel Manager — skipping.")
     sys.exit(0)
 
 # ============================================================
 # PATCH 1 — apk_sign.c
-# Make is_manager_apk() return true for SuiKernel Manager by
+# Make is_manager_apk() return true for ZoyaKernel Manager by
 # package name, before the signature check runs.
 # ============================================================
 print("[*] Patch 1: apk_sign.c — package name bypass")
@@ -79,8 +79,8 @@ patch(
     target = "bool is_manager_apk(char *path)\n{",
     replacement = """bool is_manager_apk(char *path)
 {
-	// SuiKernel Manager: bypass signature check by package name
-	char sui_pkg[KSU_MAX_PACKAGE_NAME];
+	// ZoyaKernel Manager: bypass signature check by package name
+	char zoya_pkg[KSU_MAX_PACKAGE_NAME];
 	char dir_path[512];
 	char *last_slash;
 	
@@ -88,30 +88,30 @@ patch(
 	last_slash = strrchr(dir_path, '/');
 	if (last_slash) *last_slash = '\\0';
 
-	if (get_pkg_from_apk_dir_path(sui_pkg, dir_path) >= 0) {
-		if (strncmp(sui_pkg, "SUI_PKG", SUI_PKG_LEN) == 0) {
-			pr_info("SuiKernel: Manager detected! Granting native rights.\\n");
+	if (get_pkg_from_apk_dir_path(zoya_pkg, dir_path) >= 0) {
+		if (strncmp(zoya_pkg, "ZOYA_PKG", ZOYA_PKG_LEN) == 0) {
+			pr_info("ZoyaKernel: Manager detected! Granting native rights.\\n");
 			return true;
 		}
-	}""".replace("SUI_PKG_LEN", SUI_PKG_LEN).replace("SUI_PKG", SUI_PKG),
+	}""".replace("ZOYA_PKG_LEN", ZOYA_PKG_LEN).replace("ZOYA_PKG", ZOYA_PKG),
     label = "is_manager_apk() bypass injected",
 )
 
 # ============================================================
 # PATCH 2 — manager_identity.h
-# Add ksu_sui_manager_appid as a second manager UID slot.
+# Add ksu_zoya_manager_appid as a second manager UID slot.
 # Extend is_manager() and is_uid_manager() to check both UIDs.
-# Add helper functions for the SuiKernel Manager UID.
+# Add helper functions for the ZoyaKernel Manager UID.
 # ============================================================
 print("[*] Patch 2: manager_identity.h — dual manager UID support")
 
-# 2a. Add extern declaration for ksu_sui_manager_appid
+# 2a. Add extern declaration for ksu_zoya_manager_appid
 patch(
     MANAGER_ID,
     target      = "extern uid_t ksu_manager_appid; // DO NOT DIRECT USE",
     replacement = "extern uid_t ksu_manager_appid;     // DO NOT DIRECT USE\n"
-                  "extern uid_t ksu_sui_manager_appid; // SuiKernel Manager -- DO NOT DIRECT USE",
-    label       = "extern ksu_sui_manager_appid added",
+                  "extern uid_t ksu_zoya_manager_appid; // ZoyaKernel Manager -- DO NOT DIRECT USE",
+    label       = "extern ksu_zoya_manager_appid added",
 )
 
 # 2b. Update is_manager() to check both UIDs
@@ -125,7 +125,7 @@ patch(
 {
     uid_t appid = current_uid().val % KSU_PER_USER_RANGE;
     return unlikely(ksu_manager_appid == appid) ||
-           unlikely(ksu_sui_manager_appid == appid);
+           unlikely(ksu_zoya_manager_appid == appid);
 }""",
     label = "is_manager() extended to check both UIDs",
 )
@@ -141,43 +141,43 @@ patch(
 {
     uid_t appid = uid % KSU_PER_USER_RANGE;
     return unlikely(ksu_manager_appid == appid) ||
-           unlikely(ksu_sui_manager_appid == appid);
+           unlikely(ksu_zoya_manager_appid == appid);
 }""",
     label = "is_uid_manager() extended to check both UIDs",
 )
 
-# 2d. Add SuiKernel Manager helper functions before the closing #endif
+# 2d. Add ZoyaKernel Manager helper functions before the closing #endif
 patch(
     MANAGER_ID,
     target      = "#endif // __KSU_H_MANAGER_IDENTITY",
-    replacement = """static inline bool ksu_is_sui_manager_appid_valid()
+    replacement = """static inline bool ksu_is_zoya_manager_appid_valid()
 {
-    return ksu_sui_manager_appid != KSU_INVALID_APPID;
+    return ksu_zoya_manager_appid != KSU_INVALID_APPID;
 }
 
-static inline uid_t ksu_get_sui_manager_appid()
+static inline uid_t ksu_get_zoya_manager_appid()
 {
-    return ksu_sui_manager_appid;
+    return ksu_zoya_manager_appid;
 }
 
-static inline void ksu_set_sui_manager_appid(uid_t appid)
+static inline void ksu_set_zoya_manager_appid(uid_t appid)
 {
-    ksu_sui_manager_appid = appid;
+    ksu_zoya_manager_appid = appid;
 }
 
-static inline void ksu_invalidate_sui_manager_uid()
+static inline void ksu_invalidate_zoya_manager_uid()
 {
-    ksu_sui_manager_appid = KSU_INVALID_APPID;
+    ksu_zoya_manager_appid = KSU_INVALID_APPID;
 }
 #endif // __KSU_H_MANAGER_IDENTITY""",
-    label = "SuiKernel Manager helper functions added",
+    label = "ZoyaKernel Manager helper functions added",
 )
 
 # ============================================================
 # PATCH 3 — throne_tracker.c
-# 1. Define ksu_sui_manager_appid global variable
-# 2. Add crown_sui_manager() function
-# 3. In my_actor(): route SuiKernel Manager to crown_sui_manager()
+# 1. Define ksu_zoya_manager_appid global variable
+# 2. Add crown_zoya_manager() function
+# 3. In my_actor(): route ZoyaKernel Manager to crown_zoya_manager()
 #    (keep scanning) and official KSUN manager to crown_manager() (stop)
 # 4. In track_throne(): validate and invalidate both manager UIDs
 # ============================================================
@@ -188,15 +188,15 @@ patch(
     THRONE_TRACKER,
     target      = "uid_t ksu_manager_appid = KSU_INVALID_APPID;",
     replacement = "uid_t ksu_manager_appid     = KSU_INVALID_APPID;\n"
-                  "uid_t ksu_sui_manager_appid = KSU_INVALID_APPID;",
-    label       = "ksu_sui_manager_appid global variable defined",
+                  "uid_t ksu_zoya_manager_appid = KSU_INVALID_APPID;",
+    label       = "ksu_zoya_manager_appid global variable defined",
 )
 
-# 3b. Add crown_sui_manager() right before crown_manager()
+# 3b. Add crown_zoya_manager() right before crown_manager()
 patch(
     THRONE_TRACKER,
     target = "static void crown_manager(const char *apk, struct list_head *uid_data)\n{",
-    replacement = """static void crown_sui_manager(const char *apk, struct list_head *uid_data)
+    replacement = """static void crown_zoya_manager(const char *apk, struct list_head *uid_data)
 {
 	char pkg[KSU_MAX_PACKAGE_NAME];
 	char dir_path[512];
@@ -211,15 +211,15 @@ patch(
 		return;
 	}
 
-	pr_info("SuiKernel Manager pkg: %s\\n", pkg);
+	pr_info("ZoyaKernel Manager pkg: %s\\n", pkg);
 
 	struct list_head *list = (struct list_head *)uid_data;
 	struct uid_data *np;
 
 	list_for_each_entry (np, list, list) {
 		if (strncmp(np->package, pkg, KSU_MAX_PACKAGE_NAME) == 0) {
-			pr_info("Crowning SuiKernel Manager: %s(uid=%d)\\n", pkg, np->uid);
-			ksu_set_sui_manager_appid(np->uid);
+			pr_info("Crowning ZoyaKernel Manager: %s(uid=%d)\\n", pkg, np->uid);
+			ksu_set_zoya_manager_appid(np->uid);
 			break;
 		}
 	}
@@ -227,10 +227,10 @@ patch(
 
 static void crown_manager(const char *apk, struct list_head *uid_data)
 {""",
-    label = "crown_sui_manager() function added",
+    label = "crown_zoya_manager() function added",
 )
 
-# 3c. In search_manager(): split handling — SuiKernel keeps scanning, official stops
+# 3c. In search_manager(): split handling — ZoyaKernel keeps scanning, official stops
 patch(
     THRONE_TRACKER,
     target = r"""			bool is_manager = is_manager_apk(candidate_path);
@@ -259,12 +259,12 @@ patch(
 			if (_last_slash) *_last_slash = '\\0';
 
 			if (get_pkg_from_apk_dir_path(_pkg, _dir_path) == 0 &&
-			    strncmp(_pkg, "SUI_PKG", SUI_PKG_LEN) == 0) {
-				crown_sui_manager(candidate_path, uid_data);
+			    strncmp(_pkg, "ZOYA_PKG", ZOYA_PKG_LEN) == 0) {
+				crown_zoya_manager(candidate_path, uid_data);
 			} else {
 				crown_manager(candidate_path, uid_data);
 			}
-			// We remove stop = 1 to keep searching in case both managers exist""".replace("SUI_PKG_LEN", SUI_PKG_LEN).replace("SUI_PKG", SUI_PKG),
+			// We remove stop = 1 to keep searching in case both managers exist""".replace("ZOYA_PKG_LEN", ZOYA_PKG_LEN).replace("ZOYA_PKG", ZOYA_PKG),
     label = "search_manager() dual-crown routing added",
 )
 
@@ -408,9 +408,9 @@ target_3d_old = r"""	// first, check if manager_uid exist!
 patch(
     THRONE_TRACKER,
     target = target_3d_new if target_3d_new in read(THRONE_TRACKER) else target_3d_old,
-    replacement = """	// first, check if manager_uid exist! (both official and SuiKernel)
+    replacement = """	// first, check if manager_uid exist! (both official and ZoyaKernel)
 	uid_t manager_package_uid = KSU_INVALID_APPID;
-	uid_t sui_manager_package_uid = KSU_INVALID_APPID;
+	uid_t zoya_manager_package_uid = KSU_INVALID_APPID;
 	bool need_rescan = false;
 	list_for_each_entry (np, &uid_list, list) {
 #ifdef KSU_MANAGER_PACKAGE
@@ -422,8 +422,8 @@ patch(
 			manager_package_uid = np->uid;
 		}
 #endif
-		if (np->uid == ksu_get_sui_manager_appid()) {
-			sui_manager_package_uid = np->uid;
+		if (np->uid == ksu_get_zoya_manager_appid()) {
+			zoya_manager_package_uid = np->uid;
 		}
 	}
 
@@ -448,18 +448,18 @@ patch(
 		}
 	}
 
-	if (sui_manager_package_uid == KSU_INVALID_APPID) {
-		if (ksu_is_sui_manager_appid_valid()) {
-			pr_info("SuiKernel Manager is uninstalled, invalidate it!\\n");
-			ksu_invalidate_sui_manager_uid();
+	if (zoya_manager_package_uid == KSU_INVALID_APPID) {
+		if (ksu_is_zoya_manager_appid_valid()) {
+			pr_info("ZoyaKernel Manager is uninstalled, invalidate it!\\n");
+			ksu_invalidate_zoya_manager_uid();
 		}
 		need_rescan = true;
 	} else {
-		if (!ksu_is_sui_manager_appid_valid()) {
+		if (!ksu_is_zoya_manager_appid_valid()) {
 			need_rescan = true;
-		} else if (unlikely(sui_manager_package_uid != ksu_get_sui_manager_appid())) {
-			pr_info("SuiKernel Manager uid changed, invalidate it!\\n");
-			ksu_invalidate_sui_manager_uid();
+		} else if (unlikely(zoya_manager_package_uid != ksu_get_zoya_manager_appid())) {
+			pr_info("ZoyaKernel Manager uid changed, invalidate it!\\n");
+			ksu_invalidate_zoya_manager_uid();
 			need_rescan = true;
 		}
 	}
@@ -473,5 +473,5 @@ patch(
 )
 
 print()
-print("[+] All patches applied! SuiKernel Manager dual-manager support is ready.")
+print("[+] All patches applied! ZoyaKernel Manager dual-manager support is ready.")
 PYEOF

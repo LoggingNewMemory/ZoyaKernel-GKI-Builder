@@ -98,9 +98,9 @@ else
   VARIANT="KernelSU-Next"
   install_ksu KernelSU-Next/KernelSU-Next "dev"
   
-  # --- INJECT SuiKernel Manager KSUN Patch ---
-  log "Patching SuiKernel Manager..."
-  bash "$workdir/SuiKernelManager.sh" "$KSRC"
+  # --- INJECT ZoyaKernel Manager KSUN Patch ---
+  log "Patching ZoyaKernel Manager..."
+  bash "$workdir/ZoyaKernelManager.sh" "$KSRC"
 
   # --- INJECT SELinux Rules ---
   # Rules are maintained in selinux.sh — edit that file to add new modules
@@ -124,9 +124,9 @@ fi
 log "Finalizing build configuration with branding..."
 
 # Determine branch type for the name
-if [[ "$KERNEL_BRANCH" == "suikernel-experimental" ]]; then
+if [[ "$KERNEL_BRANCH" == "zoyakernel-experimental" ]]; then
     BRANCH_TAG="Experimental"
-elif [[ "$KERNEL_BRANCH" == "suikernel-stable" ]]; then
+elif [[ "$KERNEL_BRANCH" == "zoyakernel-stable" ]]; then
     BRANCH_TAG="Stable"
 else
     BRANCH_TAG="Dev" # Fallback if another branch is used
@@ -177,7 +177,7 @@ CLANG_VERSION=$(clang -v 2>&1 | head -n 1 | grep -oP 'clang version \K[0-9.]+')
 
 text=$(
   cat << MSGEOF
-*==== SuiKernel Builder ====*
+*==== ZoyaKernel Builder ====*
 *Linux Version*: $LINUX_VERSION
 *Branch*: $BRANCH_TAG
 *Runner*: $RUNNER_NAME

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # selinux.sh
-# SELinux rule injections for SuiKernel modules
+# SELinux rule injections for ZoyaKernel modules
 # Sourced by build.sh — must be called from inside $KSRC
-# Author: Kanagawa Yamada
+# Author: Kana Wesley Yamada
 
 if [[ -f "drivers/kernelsu/selinux/rules.c" ]]; then
     SELINUX_RULES_C="drivers/kernelsu/selinux/rules.c"
@@ -91,9 +91,9 @@ inject_selinux "Moona Hoshinova ZRAM" \
     '    ksu_allow(db, "kernel", "sysfs", "file", "write");\n'
 
 # ---------------------------------------------------------------------------
-# SuiKernel Manager Config Storage (kernel config reader)
+# ZoyaKernel Manager Config Storage (kernel config reader)
 # ---------------------------------------------------------------------------
-inject_selinux "SuiKernel Manager Storage" \
+inject_selinux "ZoyaKernel Manager Storage" \
     '    ksu_allow(db, "kernel", "system_data_root_file", "dir", "search");\n\
     ksu_allow(db, "kernel", "system_data_file", "dir", "search");\n\
     ksu_allow(db, "kernel", "system_data_file", "file", "read");\n\

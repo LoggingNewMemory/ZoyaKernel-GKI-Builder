@@ -1,4 +1,4 @@
-name: SuiKernel Double
+name: ZoyaKernel Double
 
 on:
   workflow_call:
@@ -13,7 +13,7 @@ on:
         default: 'BETA'
       BRANCH_CHOICE:
         type: string
-        default: 'suikernel-experimental'
+        default: 'zoyakernel-experimental'
       BUILD_TARGET:
         type: string
         default: 'KernelSU-Next'
@@ -35,11 +35,11 @@ on:
 
       BRANCH_CHOICE:
         description: Target Kernel Branch
-        default: "suikernel-experimental"
+        default: "zoyakernel-experimental"
         type: choice
         options:
-          - "suikernel-stable"
-          - "suikernel-experimental"
+          - "zoyakernel-stable"
+          - "zoyakernel-experimental"
       BUILD_TARGET:
         description: Target to Build
         default: "KernelSU-Next"
