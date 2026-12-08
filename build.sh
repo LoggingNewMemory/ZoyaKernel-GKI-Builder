@@ -31,22 +31,17 @@ VARIANT="KernelSU-Next"
 
 # Download Clang
 CLANG_DIR="$workdir/clang"
-if [[ -z "$CLANG_BRANCH" ]]; then
-  log "Downloading Clang..."
-  aria2c -q -c -x16 -s32 -k8M --file-allocation=falloc --timeout=60 --retry-wait=5 -o tarball "$CLANG_URL"
-  mkdir -p "$CLANG_DIR"
-  tar -xf tarball -C "$CLANG_DIR"
-  rm tarball
+log "Downloading Clang..."
+aria2c -q -c -x16 -s32 -k8M --file-allocation=falloc --timeout=60 --retry-wait=5 -o tarball "$CLANG_URL"
+mkdir -p "$CLANG_DIR"
+tar -xf tarball -C "$CLANG_DIR"
+rm tarball
 
-  if [[ $(find "$CLANG_DIR" -mindepth 1 -maxdepth 1 -type d | wc -l) -eq 1 ]] \
-    && [[ $(find "$CLANG_DIR" -mindepth 1 -maxdepth 1 -type f | wc -l) -eq 0 ]]; then
-    SINGLE_DIR=$(find "$CLANG_DIR" -mindepth 1 -maxdepth 1 -type d)
-    mv $SINGLE_DIR/* $CLANG_DIR/
-    rm -rf $SINGLE_DIR
-  fi
-else
-  log "Cloning Clang..."
-  git -c pack.threads=1 -c pack.windowMemory=64m clone --depth=1 --single-branch -q "$CLANG_URL" -b "$CLANG_BRANCH" "$CLANG_DIR"
+if [[ $(find "$CLANG_DIR" -mindepth 1 -maxdepth 1 -type d | wc -l) -eq 1 ]] \
+  && [[ $(find "$CLANG_DIR" -mindepth 1 -maxdepth 1 -type f | wc -l) -eq 0 ]]; then
+  SINGLE_DIR=$(find "$CLANG_DIR" -mindepth 1 -maxdepth 1 -type d)
+  mv $SINGLE_DIR/* $CLANG_DIR/
+  rm -rf $SINGLE_DIR
 fi
 
 export PATH="$CLANG_DIR/bin:$PATH"

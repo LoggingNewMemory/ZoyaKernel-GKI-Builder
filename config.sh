@@ -17,4 +17,3 @@ KERNEL_DEFCONFIG="gki_defconfig"
 GKI_RELEASES_REPO="https://github.com/LoggingNewMemory/ZoyaKernel-Release"
 # Clang
 CLANG_URL="https://github.com/LineageOS/android_prebuilts_clang_kernel_linux-x86_clang-r416183b/archive/refs/heads/lineage-20.0.tar.gz"
-CLANG_BRANCH=""

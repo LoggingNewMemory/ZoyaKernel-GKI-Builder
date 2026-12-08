@@ -78,7 +78,6 @@ reply_msg() {
 install_ksu() {
   local REPO="$1"
   local REF="$2"
-  local LATEST_TAG
   local URL
 
   if [[ -z "$REPO" ]]; then

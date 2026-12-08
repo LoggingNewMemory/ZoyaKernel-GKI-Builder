@@ -32,9 +32,9 @@ inject_selinux() {
 }
 
 # ---------------------------------------------------------------------------
-# Tenebrion — allow kernel to read screen and backlight state
+# Zoya Sleep — allow kernel to read screen and backlight state
 # ---------------------------------------------------------------------------
-inject_selinux "Tenebrion" \
+inject_selinux "Zoya Sleep" \
     '    ksu_allow(db, "kernel", "sysfs_leds", "dir", "search");\n\
     ksu_allow(db, "kernel", "sysfs_leds", "file", "read");\n\
     ksu_allow(db, "kernel", "sysfs_leds", "file", "open");\n\
