@@ -79,11 +79,11 @@ if [[ "$ROOT_METHOD" == "Vanilla" ]]; then
   log "Skipping KernelSU integration (Vanilla Build)"
   VARIANT="Vanilla"
   
-  # --- INJECT SELinux Rules for Vanilla (YamadaKSUCore) ---
+  # --- INJECT SELinux Rules for Vanilla (KanaKSUCore) ---
   source "$workdir/selinux.sh"
   
   config --disable CONFIG_KSU
-  config --enable CONFIG_YAMADA_KSU_CORE
+  config --enable CONFIG_KANA_KSU_CORE
 else
   log "Setting KernelSU Next variant..."
   VARIANT="KernelSU-Next"
