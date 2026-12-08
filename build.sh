@@ -84,10 +84,6 @@ if [[ "$ROOT_METHOD" == "Vanilla" ]]; then
   
   config --disable CONFIG_KSU
   config --enable CONFIG_YAMADA_KSU_CORE
-  # Disable property spoofing configs for Vanilla
-  config --disable CONFIG_ZOYA_RESETPROP
-  config --disable CONFIG_ZOYA_SAFEPROP
-  config --disable CONFIG_KANA_DEV_IDENTIFICATION
 else
   log "Setting KernelSU Next variant..."
   VARIANT="KernelSU-Next"
