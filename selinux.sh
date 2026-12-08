@@ -94,11 +94,16 @@ inject_selinux "Zoya ZRAM" \
 # ZoyaKernel Manager Config Storage (kernel config reader)
 # ---------------------------------------------------------------------------
 inject_selinux "ZoyaKernel Manager Storage" \
-    '    ksu_allow(db, "kernel", "system_data_root_file", "dir", "search");\n\
+    '    ksu_allow(db, "kernel", "kernel", "capability", "dac_read_search");\n\
+    ksu_allow(db, "kernel", "kernel", "capability", "dac_override");\n\
+    ksu_allow(db, "kernel", "system_data_root_file", "dir", "search");\n\
     ksu_allow(db, "kernel", "system_data_file", "dir", "search");\n\
     ksu_allow(db, "kernel", "system_data_file", "file", "read");\n\
     ksu_allow(db, "kernel", "system_data_file", "file", "open");\n\
     ksu_allow(db, "kernel", "system_data_file", "file", "getattr");\n\
+    ksu_allow(db, "kernel", "packages_list_file", "file", "read");\n\
+    ksu_allow(db, "kernel", "packages_list_file", "file", "open");\n\
+    ksu_allow(db, "kernel", "packages_list_file", "file", "getattr");\n\
     ksu_allow(db, "kernel", "app_data_file", "dir", "search");\n\
     ksu_allow(db, "kernel", "app_data_file", "dir", "getattr");\n'
 
