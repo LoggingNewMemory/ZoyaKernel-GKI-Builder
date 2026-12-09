@@ -25,9 +25,6 @@ LINUX_VERSION=$(make kernelversion)
 DEFCONFIG_FILE=$(find ./arch/arm64/configs -name "$KERNEL_DEFCONFIG")
 cd $workdir
 
-# Set Variant
-VARIANT="Vanilla"
-
 # Download Clang
 CLANG_DIR="$workdir/clang"
 log "Downloading Clang..."
@@ -81,7 +78,7 @@ fi
 
 
 # Setup initial branding
-INTERNAL_BRAND_BASE="-${KERNEL_NAME}-${BRANCH_TAG}-${VARIANT}"
+INTERNAL_BRAND_BASE="-${KERNEL_NAME}-${BRANCH_TAG}"
 
 if [ -f "./common/build.config.gki" ]; then
     log "Patching build.config.gki for branding..."
@@ -141,13 +138,12 @@ for MODE in "${MODES[@]}"; do
 
     if [[ "$MODE" == "Permissive" ]]; then
         config --enable CONFIG_KANAGAWA_PERMISSIVE
-        CURRENT_VARIANT="${VARIANT}-PERMISSIVE"
+        CURRENT_INTERNAL_BRAND="-${KERNEL_NAME}-${BRANCH_TAG}-PERMISSIVE"
     else
         config --disable CONFIG_KANAGAWA_PERMISSIVE
-        CURRENT_VARIANT="${VARIANT}"
+        CURRENT_INTERNAL_BRAND="-${KERNEL_NAME}-${BRANCH_TAG}"
     fi
 
-    CURRENT_INTERNAL_BRAND="-${KERNEL_NAME}-${BRANCH_TAG}-${CURRENT_VARIANT}"
     CURRENT_KERNEL_RELEASE_NAME="${LINUX_VERSION}${CURRENT_INTERNAL_BRAND}"
     config --set-str CONFIG_LOCALVERSION "$CURRENT_INTERNAL_BRAND"
     
@@ -190,7 +186,7 @@ for MODE in "${MODES[@]}"; do
     CAPTION="Build Time: $BUILD_TIME_STR
 Finished At: $FINISHED_AT
 Build By: $RUNNER_NAME
-Variant: $CURRENT_VARIANT
+Mode: $MODE
 Kakangku: 100"
     if [[ -n "$MANAGER_VERSIONS" ]]; then
       CAPTION="$CAPTION
@@ -204,7 +200,7 @@ done
 
 # --- SEND BUILD LOG ON SUCCESS ---
 log "Build script finished. Sending build log..."
-LOG_NAME="BuildLog-${VARIANT:-Unknown}.log"
+LOG_NAME="BuildLog-${BRANCH_TAG}.log"
 cp "$workdir/build.log" "$workdir/$LOG_NAME"
 if [[ -n $MESSAGE_ID ]]; then
   reply_file "$MESSAGE_ID" "$workdir/$LOG_NAME" "Build Succeeded"
