@@ -74,56 +74,6 @@ reply_msg() {
     -d "text=$MESSAGE"
 }
 
-# KernelSU-related functions
-install_ksu() {
-  local REPO="$1"
-  local REF="$2"
-  local URL
-
-  if [[ -z "$REPO" ]]; then
-    echo "Usage: install_ksu <user/repo> [ref]"
-    exit 1
-  fi
-
-  if [[ -z "$REF" ]]; then
-    REF="main"
-  fi
-
-  URL="https://raw.githubusercontent.com/$REPO/$REF/kernel/setup.sh"
-  log "Installing KernelSU from $REPO | $REF"
-  if ! curl -fLSs "$URL" -o ksu_setup.sh; then
-    log "Failed to download from GitHub, trying jsdelivr..."
-    curl -fLSs "https://cdn.jsdelivr.net/gh/$REPO@$REF/kernel/setup.sh" -o ksu_setup.sh
-  fi
-  bash ksu_setup.sh "$REF"
-  rm -f ksu_setup.sh
-  
-  local REPO_NAME="${REPO#*/}"
-
-  if [ -d "$REPO_NAME/.git" ]; then
-    export KSU_VERSION="$(git -C "$REPO_NAME" describe --tags --abbrev=0 2>/dev/null || echo "$REF")"
-  else
-    export KSU_VERSION="$REF"
-  fi
-  export MANAGER_VERSIONS=""
-}
-
-# ksu_included() function
-# Type: bool
-ksu_included() {
-  # if variant is not nksu then
-  # kernelsu is included!
-  [[ $VARIANT != "NKSU" ]]
-  return $?
-}
-
-# ksu_manual_hook() function
-# Type: bool
-ksu_manual_hook() {
-  [[ $KSU_MANUAL_HOOK == "true" ]]
-  return $?
-}
-
 # simplify_gh_url <github-repository-url>
 simplify_gh_url() {
   local URL="$1"

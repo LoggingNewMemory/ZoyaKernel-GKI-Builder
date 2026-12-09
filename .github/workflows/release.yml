@@ -16,7 +16,7 @@ on:
 
 jobs:
   build:
-    name: Build KernelSU-Next & Vanilla variants
+    name: Build ZoyaKernel (Normal & Permissive)
     uses: ./.github/workflows/build.yml
     secrets: inherit
     with:
@@ -24,7 +24,6 @@ jobs:
       RUNNER_TYPE: ${{ inputs.RUNNER_TYPE }}
       BUILD_BOOTIMG: "false"
       BRANCH_CHOICE: "zoyakernel-stable"
-      BUILD_TARGET: "Both"
       BUILD_PERMISSIVE: true
 
   release:
@@ -44,10 +43,7 @@ jobs:
 
       - name: Extract variables from info.txt (Safe)
         run: |
-          info_file=$(find release_files -path "*/info-KernelSU-Next-*/info.txt" -type f | head -1)
-          if [[ -z "$info_file" ]]; then
-            info_file=$(find release_files -name "info.txt" -type f | head -1)
-          fi
+          info_file=$(find release_files -name "info.txt" -type f | head -1)
 
           if [[ -f "$info_file" ]]; then
             echo "Found info.txt at: $info_file"
@@ -76,10 +72,7 @@ jobs:
 
             echo "KERNEL_NAME=ZoyaKernel" >> $GITHUB_ENV
             echo "LINUX_VERSION=5.10" >> $GITHUB_ENV
-            echo "KSU_VERSION=unknown" >> $GITHUB_ENV
-            echo "ROOT_METHOD=KernelSU-Next" >> $GITHUB_ENV
             echo "COMPILER_STRING=Unknown Compiler" >> $GITHUB_ENV
-            echo "SUSFS_VERSION=Unknown" >> $GITHUB_ENV
             echo "CLANG_VERSION=Unknown" >> $GITHUB_ENV
             echo "RELEASE_REPO=LoggingNewMemory/ZoyaKernel-Release" >> $GITHUB_ENV
 
@@ -131,8 +124,7 @@ jobs:
           body: |
             ## ${{ env.RELEASE_TAG }} Builds
             -> Linux ${{ env.LINUX_VERSION }} (android12-5.10-lts)
-            -> Build Variants: KernelSU-Next (${{ env.KSU_VERSION }}) & Vanilla (Normal & Permissive)
-            -> SUSFS Version (KernelSU-Next): ${{ env.SUSFS_VERSION }}
+            -> Build Variants: Normal & Permissive
             -> Compiler: clang ${{ env.CLANG_VERSION }}
             -> Kakangku: 100
 

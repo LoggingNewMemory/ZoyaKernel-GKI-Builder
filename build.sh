@@ -25,9 +25,8 @@ LINUX_VERSION=$(make kernelversion)
 DEFCONFIG_FILE=$(find ./arch/arm64/configs -name "$KERNEL_DEFCONFIG")
 cd $workdir
 
-# Set KernelSU Variant
-log "Setting KernelSU variant..."
-VARIANT="KernelSU-Next"
+# Set Variant
+VARIANT="Vanilla"
 
 # Download Clang
 CLANG_DIR="$workdir/clang"
@@ -61,53 +60,10 @@ fi
 
 cd $KSRC
 
-## KernelSU setup
-# Remove existing KernelSU drivers
-for KSU_PATH in drivers/staging/kernelsu drivers/kernelsu KernelSU; do
-  if [[ -d $KSU_PATH ]]; then
-    log "KernelSU driver found in $KSU_PATH, Removing..."
-    KSU_DIR=$(dirname "$KSU_PATH")
+# --- INJECT SELinux Rules for KanaKSUCore ---
+source "$workdir/selinux.sh"
 
-    [[ -f "$KSU_DIR/Kconfig" ]] && sed -i '/kernelsu/d' $KSU_DIR/Kconfig
-    [[ -f "$KSU_DIR/Makefile" ]] && sed -i '/kernelsu/d' $KSU_DIR/Makefile
-
-    rm -rf $KSU_PATH
-  fi
-done
-
-if [[ "$ROOT_METHOD" == "Vanilla" ]]; then
-  log "Skipping KernelSU integration (Vanilla Build)"
-  VARIANT="Vanilla"
-  
-  # --- INJECT SELinux Rules for Vanilla (KanaKSUCore) ---
-  source "$workdir/selinux.sh"
-  
-  config --disable CONFIG_KSU
-  config --enable CONFIG_KANA_KSU_CORE
-else
-  log "Setting KernelSU Next variant..."
-  VARIANT="KernelSU-Next"
-  install_ksu KernelSU-Next/KernelSU-Next "dev"
-  
-  # --- INJECT ZoyaKernel Manager KSUN Patch ---
-  log "Patching ZoyaKernel Manager..."
-  bash "$workdir/ZoyaKernelManager.sh" "$KSRC"
-
-  # --- INJECT SELinux Rules ---
-  # Rules are maintained in selinux.sh — edit that file to add new modules
-  source "$workdir/selinux.sh"
-  # ------------------------------------------
-
-  # --- INJECT Zoya KernelSU Patch ---
-  source "$workdir/ZoyaSetpropPatch.sh"
-  # ------------------------------------------
-
-  # --- INTEGRATE SUSFS ---
-  source "$workdir/SUSFSPatch.sh"
-
-  config --enable CONFIG_KSU
-  config --disable CONFIG_KSU_MANUAL_SU
-fi
+config --enable CONFIG_KANA_KSU_CORE
 
 # ---
 # NEW BRANDING SECTION
@@ -146,24 +102,6 @@ MODULE_SYMVERS="$KSRC/out/Module.symvers"
 
 touch .scmversion
 
-# Extract SUSFS version
-if [[ "$VARIANT" != "Vanilla" ]]; then
-    SUSFS_HEADER=""
-    if [ -f "$KSRC/drivers/kernelsu/susfs/susfs.h" ]; then
-        SUSFS_HEADER="$KSRC/drivers/kernelsu/susfs/susfs.h"
-    elif [ -f "$KSRC/KernelSU-Next/kernel/susfs/susfs.h" ]; then
-        SUSFS_HEADER="$KSRC/KernelSU-Next/kernel/susfs/susfs.h"
-    fi
-
-    if [[ -n "$SUSFS_HEADER" ]] && grep -q "SUSFS_LKM_VERSION" "$SUSFS_HEADER" 2>/dev/null; then
-        SUSFS_VERSION=$(grep -oP '#define SUSFS_LKM_VERSION "\K[^"]+' "$SUSFS_HEADER")
-    else
-        SUSFS_VERSION="None"
-    fi
-else
-    SUSFS_VERSION="None"
-fi
-
 CLANG_VERSION=$(clang -v 2>&1 | head -n 1 | grep -oP 'clang version \K[0-9.]+')
 
 text=$(
@@ -172,16 +110,10 @@ text=$(
 *Linux Version*: $LINUX_VERSION
 *Branch*: $BRANCH_TAG
 *Runner*: $RUNNER_NAME
-*Root Method*: $ROOT_METHOD | ${KSU_VERSION:-None}
 *Clang*: $CLANG_VERSION
 *Kakangku*: 100
 MSGEOF
 )
-
-if [[ "$VARIANT" != "Vanilla" ]]; then
-    text="$text
-*SUSFS Version*: $SUSFS_VERSION"
-fi
 
 MESSAGE_ID=$(send_msg "$text" 2>&1 | jq -r .result.message_id)
 echo "MESSAGE_ID=$MESSAGE_ID" >> $GITHUB_ENV
@@ -227,33 +159,6 @@ for MODE in "${MODES[@]}"; do
     log "Building kernel..."
     make $BUILD_FLAGS Image modules
 
-    # Clean previous iteration susfs module
-    rm -f "$workdir/susfs_guard_lkm.ko"
-
-    # Locate built SUSFS LKM module, or compile explicitly if needed
-    SUSFS_DIR=""
-    if [ -d "$KSRC/drivers/kernelsu/susfs" ]; then
-        SUSFS_DIR="$(realpath "$KSRC/drivers/kernelsu/susfs")"
-    elif [ -d "$KSRC/KernelSU-Next/kernel/susfs" ]; then
-        SUSFS_DIR="$KSRC/KernelSU-Next/kernel/susfs"
-    fi
-
-    SUSFS_KO=$(find "$KSRC/out" "$KSRC" -name "susfs_guard_lkm.ko" 2>/dev/null | head -n 1)
-    if [[ -z "$SUSFS_KO" && -n "$SUSFS_DIR" && -d "$SUSFS_DIR" ]]; then
-        log "Building SUSFS LKM module (susfs_guard_lkm.ko)..."
-        (cd "$SUSFS_DIR" && make -C "$KSRC" $BUILD_FLAGS M="$PWD" modules) || true
-        SUSFS_KO=$(find "$KSRC/out" "$KSRC" -name "susfs_guard_lkm.ko" 2>/dev/null | head -n 1)
-    fi
-
-    if [[ -n "$SUSFS_KO" && -f "$SUSFS_KO" ]]; then
-        log "Packaging SUSFS LKM: $SUSFS_KO"
-        llvm-strip -d "$SUSFS_KO" || true
-        cp "$SUSFS_KO" "$workdir/${CURRENT_KERNEL_RELEASE_NAME}_susfs_guard_lkm.ko"
-        cp "$SUSFS_KO" "$workdir/susfs_guard_lkm.ko"
-    else
-        log "Warning: susfs_guard_lkm.ko not found!"
-    fi
-
     $KMI_CHECK "$KSRC/android/abi_gki_aarch64.xml" "$MODULE_SYMVERS"
 
     cd $workdir
@@ -272,9 +177,6 @@ for MODE in "${MODES[@]}"; do
     cd anykernel
     log "Zipping anykernel ($MODE)..."
     cp $KERNEL_IMAGE .
-    if [[ -f "$workdir/susfs_guard_lkm.ko" ]]; then
-      cp "$workdir/susfs_guard_lkm.ko" .
-    fi
     zip -r9 "$workdir/$ZIP_NAME" ./* >/dev/null
     cd $workdir
 

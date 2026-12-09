@@ -4,14 +4,10 @@
 # Sourced by build.sh — must be called from inside $KSRC
 # Author: Kana Wesley Yamada
 
-if [[ -f "drivers/kernelsu/selinux/rules.c" ]]; then
-    SELINUX_RULES_C="drivers/kernelsu/selinux/rules.c"
-elif [[ -f "drivers/KanaKSUCore/selinux/rules.c" ]]; then
+if [[ -f "drivers/KanaKSUCore/selinux/rules.c" ]]; then
     SELINUX_RULES_C="drivers/KanaKSUCore/selinux/rules.c"
-elif [[ -f "drivers/YamadaKSUCore/selinux/rules.c" ]]; then
-    SELINUX_RULES_C="drivers/YamadaKSUCore/selinux/rules.c"
 else
-    error "selinux.sh: KernelSU or YamadaKSUCore not found!"
+    error "selinux.sh: KanaKSUCore not found!"
     exit 1
 fi
 
@@ -20,15 +16,9 @@ inject_selinux() {
     local rules="$2"
 
     log "Injecting ${label} SELinux rules..."
-    if grep -q 'ksu_policydb_fixup_len(db, "apply_kernelsu_rules");' "$SELINUX_RULES_C"; then
-        sed -i -e "0,/ksu_policydb_fixup_len(db, \"apply_kernelsu_rules\");/ {
-            /ksu_policydb_fixup_len(db, \"apply_kernelsu_rules\");/i ${rules}
-        }" "$SELINUX_RULES_C"
-    else
-        sed -i -e "0,/rcu_assign_pointer(selinux_state.policy, pol);/ {
-            /rcu_assign_pointer(selinux_state.policy, pol);/i ${rules}
-        }" "$SELINUX_RULES_C"
-    fi
+    sed -i -e "0,/rcu_assign_pointer(selinux_state.policy, pol);/ {
+        /rcu_assign_pointer(selinux_state.policy, pol);/i ${rules}
+    }" "$SELINUX_RULES_C"
 }
 
 # ---------------------------------------------------------------------------
