@@ -84,28 +84,17 @@ jobs:
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
         run: |
-            LATEST_TAG=$(gh api repos/$RELEASE_REPO/tags --jq 'map(select(.name | test("HSKY[0-9]+|-r[0-9]+"))) | .[0].name // empty' 2>/dev/null || echo "")
+            LATEST_TAG=$(gh api --paginate repos/$RELEASE_REPO/tags --jq "map(select(.name | test(\"^${KERNEL_NAME}-ZBB[0-9]+\$\"))) | sort_by(.name | capture(\"ZBB(?<n>[0-9]+)\").n | tonumber) | last | .name // empty" 2>/dev/null || echo "")
 
-            if [[ -z "$LATEST_TAG" ]] || ! echo "$LATEST_TAG" | grep -q "$KERNEL_NAME"; then
-                RELEASE_TAG="$KERNEL_NAME-HSKY1"
+            if [[ -z "$LATEST_TAG" ]]; then
+                RELEASE_TAG="$KERNEL_NAME-ZBB1"
             else
-                RELEASE_TAG="$LATEST_TAG"
-                if echo "$RELEASE_TAG" | grep -q "HSKY"; then
-                    CURRENT_NUM=$(echo "$RELEASE_TAG" | sed -n 's/.*HSKY\([0-9]\+\).*/\1/p')
-                    if [[ -n "$CURRENT_NUM" ]]; then
-                        NEW_NUM=$((CURRENT_NUM + 1))
-                        RELEASE_TAG="$KERNEL_NAME-HSKY$NEW_NUM"
-                    else
-                        RELEASE_TAG="$KERNEL_NAME-HSKY1"
-                    fi
+                CURRENT_NUM=$(echo "$LATEST_TAG" | sed -n 's/.*-ZBB\([0-9]\+\)$/\1/p')
+                if [[ -n "$CURRENT_NUM" ]]; then
+                    NEW_NUM=$((CURRENT_NUM + 1))
+                    RELEASE_TAG="$KERNEL_NAME-ZBB$NEW_NUM"
                 else
-                    OLD_NUM=$(echo "$RELEASE_TAG" | sed -n 's/.*-r\([0-9]\+\).*/\1/p')
-                    if [[ -n "$OLD_NUM" ]]; then
-                        NEW_NUM=$((OLD_NUM + 1))
-                        RELEASE_TAG="$KERNEL_NAME-HSKY$NEW_NUM"
-                    else
-                        RELEASE_TAG="$KERNEL_NAME-HSKY1"
-                    fi
+                    RELEASE_TAG="$KERNEL_NAME-ZBB1"
                 fi
             fi
 
